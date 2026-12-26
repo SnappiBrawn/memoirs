@@ -17,7 +17,7 @@ npm install
    - Scope: Apply to your target R2 bucket.
    - Copy the **Access Key ID** and **Secret Access Key** (and note your **Account ID** and **Bucket Name**).
    - Do **not** put the Cloudflare REST API **Token value** into `VITE_R2_ACCESS_KEY_ID` or call `api.cloudflare.com` from the browser (`api.cloudflare.com` blocks browser CORS). You can, however, use that Bearer Token value from your terminal to configure bucket CORS via the Cloudflare REST API below.
-2. **Configure CORS on your R2 bucket** so the browser can call `ListObjectsV2` (and `PUT` for future uploads):
+2. **Configure CORS on your R2 bucket** so the browser can call `ListObjectsV2` and load images (uploads go through the Cloudflare Worker binding, so the bucket only needs `GET` and `HEAD`):
    - In the Cloudflare dashboard under **R2 Object Storage → `<your-bucket>` → Settings → CORS Policy**:
      ```json
      [
@@ -26,12 +26,11 @@ npm install
            "http://localhost:5173",
            "https://snappibrawn.github.io"
          ],
-         "AllowedMethods": ["GET", "HEAD", "PUT"],
+         "AllowedMethods": ["GET", "HEAD"],
          "AllowedHeaders": [
            "authorization",
            "x-amz-content-sha256",
-           "x-amz-date",
-           "content-type"
+           "x-amz-date"
          ],
          "ExposeHeaders": ["ETag"],
          "MaxAgeSeconds": 3600
@@ -48,8 +47,8 @@ npm install
            {
              "allowed": {
                "origins": ["http://localhost:5173", "https://snappibrawn.github.io"],
-               "methods": ["GET", "HEAD", "PUT"],
-               "headers": ["authorization", "x-amz-content-sha256", "x-amz-date", "content-type"]
+               "methods": ["GET", "HEAD"],
+               "headers": ["authorization", "x-amz-content-sha256", "x-amz-date"]
              },
              "exposeHeaders": ["ETag"],
              "maxAgeSeconds": 3600
@@ -57,7 +56,15 @@ npm install
          ]
        }'
      ```
-3. **Create `.env`** from `.env.example`:
+3. **Deploy the Upload Cloudflare Worker (`worker.js`)**:
+   - In Cloudflare Dashboard → **Workers & Pages → Create → Create Worker**, paste the contents of `worker.js` and deploy.
+   - Under the Worker's **Settings → Variables and Secrets** / **Bindings**:
+     - **R2 Bucket Binding**: Variable name `BUCKET` → select your R2 bucket
+     - **Secret** *(strongly recommended)*: `UPLOAD_SECRET` → choose an upload passcode
+     - **Variable** *(optional)*: `ALLOWED_ORIGINS` → `http://localhost:5173,https://snappibrawn.github.io`
+     - **Variable** *(optional)*: `UPLOAD_PREFIX` → matches `VITE_R2_PREFIX` if you store photos under a subfolder
+   - Copy the deployed Worker URL (`https://<worker-name>.<subdomain>.workers.dev`).
+4. **Create `.env`** from `.env.example`:
    ```bash
    cp .env.example .env
    ```
@@ -68,8 +75,9 @@ npm install
    - `VITE_R2_SECRET_ACCESS_KEY` *(S3 Secret Access Key)*
    - `VITE_R2_PUBLIC_URL` *(optional — e.g. your `https://pub-....r2.dev` or custom CDN domain; if omitted, presigned S3 GET URLs are generated automatically)*
    - `VITE_R2_PREFIX` *(optional — subfolder prefix inside the bucket)*
+   - `VITE_UPLOAD_WORKER_URL` *(the deployed Cloudflare Worker URL)*
 
-> **Note on Upcoming Image Uploads:** Because `VITE_*` variables are embedded into the public client bundle on GitHub Pages, never ship read+write R2 keys or a Cloudflare API token in frontend JS. For an upload feature, place a small **Cloudflare Worker** in front of the bucket to handle authentication, `GET` listing, and `PUT` uploads (or issue short-lived presigned `PUT` URLs).
+> **Note on Uploads:** Browser uploads are sent via `POST` (`multipart/form-data`) to the Cloudflare Worker, which verifies `UPLOAD_SECRET` (if configured) and writes directly to `env.BUCKET`. Only `VITE_UPLOAD_WORKER_URL` is exposed to the client; `UPLOAD_SECRET` stays on the Worker and is prompted in the browser session when uploading.
 
 ## Scripts
 

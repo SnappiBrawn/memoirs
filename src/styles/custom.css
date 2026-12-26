@@ -141,6 +141,140 @@ nav {
   font-size: 1rem;
 }
 
+.gallery-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 14px;
+}
+
+.upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 10px 24px;
+  border: 2px solid rgb(219, 110, 210);
+  border-radius: 999px;
+  background: rgba(36, 30, 40, 0.9);
+  color: rgb(255, 127, 244);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 180ms ease, color 180ms ease, transform 120ms ease;
+}
+
+.upload-btn:hover:not(:disabled),
+.upload-btn:focus-visible:not(:disabled) {
+  background: rgb(219, 110, 210);
+  color: #000;
+}
+
+.upload-btn:hover:not(:disabled) i,
+.upload-btn:focus-visible:not(:disabled) i,
+.upload-btn:hover:not(:disabled) span,
+.upload-btn:focus-visible:not(:disabled) span {
+  color: #000;
+}
+
+.upload-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.upload-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.upload-btn-compact {
+  min-height: 38px;
+  padding: 6px 18px;
+  font-size: 0.95rem;
+}
+
+.upload-status {
+  margin: 0;
+  padding: 0 12px;
+  font-size: 0.95rem;
+  color: rgb(219, 110, 210);
+  word-break: break-word;
+}
+
+.upload-status-success {
+  color: #a8f0c6;
+}
+
+.upload-status-error {
+  color: #ffb2c0;
+}
+
+.passcode-modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.passcode-card {
+  width: min(100%, 380px);
+  padding: 24px;
+  border: 1px solid rgba(255, 127, 244, 0.35);
+  border-radius: 8px;
+  background: #1f1a22;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  text-align: left;
+}
+
+.passcode-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  color: #fff3fa;
+}
+
+.passcode-hint {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  color: #d6c5d4;
+}
+
+.passcode-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 127, 244, 0.4);
+  border-radius: 4px;
+  background: #141016;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.passcode-input:focus {
+  outline: 2px solid #f6a1d7;
+  outline-offset: 1px;
+}
+
+.passcode-error {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: #ffb2c0;
+}
+
+.passcode-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+@media (max-width: 576px) {
+  .upload-btn {
+    width: min(100%, 280px);
+  }
+}
+
 /* load more arrow */
 #more {
   border-radius: 50%;
